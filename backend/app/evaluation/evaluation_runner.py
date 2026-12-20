@@ -12,7 +12,6 @@ from backend.app.evaluation.citation_metrics import (
 )
 class EvaluationRunner:
     def __init__(self, k=5):
-
         self.k = k
         self.generation_pipeline = GenerationPipeline()
     def extract_documents(self, retrieval_result):
@@ -30,10 +29,8 @@ class EvaluationRunner:
     def evaluate_sample(self, sample):
         question = sample["question"]
         video_id = sample["video_id"]
-
         reference_answer = sample["reference_answer"]
         relevant_chunk_ids = sample["relevant_chunk_ids"]
-
         # 1. Retrieval evaluation
         retrieval_pipeline = RetrievalPipeline(video_id)
         retrieval_start = time.perf_counter()
@@ -67,15 +64,12 @@ class EvaluationRunner:
             time.perf_counter() - generation_start
         )
         predicted_answer = result["answer"]
-
         # 3. Answer evaluation-
-
         answer_metrics = calculate_answer_metrics(
             predicted_answer,
             reference_answer,
         )
         # 4. Citation evaluation
-
         source_documents = documents[:6]
         all_sources = [
             {

@@ -108,7 +108,6 @@ export default function Dashboard() {
                         </div>
                     </div>
                 )}
-
                 {videoId && (
                     <div className="mt-6">
                         <h3 className="mb-3 text-lg font-semibold">
