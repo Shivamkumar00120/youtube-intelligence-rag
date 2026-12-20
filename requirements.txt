@@ -1,0 +1,45 @@
+
+# Backend
+fastapi
+uvicorn[standard]
+pydantic
+pydantic-settings
+python-dotenv
+
+# LangChain and RAG
+langchain
+langchain-community
+langchain-core
+langchain-openai
+langchain-google-genai
+langchain-huggingface
+
+# YouTube
+youtube-transcript-api
+
+# Embeddings and Vector Database
+sentence-transformers
+faiss-cpu
+pinecone-client
+
+# Retrieval
+rank-bm25
+flashrank
+
+# Frontend
+streamlit
+requests
+
+# Evaluation and Monitoring
+ragas
+langsmith
+
+# Utilities
+numpy
+pandas
+tenacity
+tiktoken
+
+# Testing
+pytest
+httpx

@@ -1,0 +1,41 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Frontend
+node_modules/
+dist/
+.vite/
+coverage/
+
+# Generated data
+data/transcripts/*
+data/vector_store/*
+data/evaluation/*
+data/faiss_index/*
+
+# Keep directory structure
+!data/transcripts/.gitkeep
+!data/vector_store/.gitkeep
+!data/evaluation/.gitkeep
+
+# Logs
+*.log
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
