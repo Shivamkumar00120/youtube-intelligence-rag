@@ -1,4 +1,5 @@
-
+import shutil
+import uuid
 from pathlib import Path
 
 from langchain_community.vectorstores import FAISS
@@ -9,7 +10,7 @@ from backend.app.indexing.embeddings import EmbeddingService
 
 class FAISSVectorStore:
     """
-    Create, save, load and search FAISS indexes.
+    Create, append, save, load and search FAISS indexes.
     """
 
     def __init__(self):
@@ -35,7 +36,9 @@ class FAISSVectorStore:
     ) -> FAISS:
 
         if not documents:
-            raise ValueError("No documents provided for indexing.")
+            raise ValueError(
+                "No documents provided for indexing."
+            )
 
         vector_db = FAISS.from_documents(
             documents=documents,
@@ -45,6 +48,43 @@ class FAISSVectorStore:
         self.save_index(vector_db, index_name)
 
         return vector_db
+
+    def add_documents(
+        self,
+        documents: list[Document],
+        index_name: str
+    ) -> FAISS:
+        """
+        Append documents to an existing FAISS index.
+        Create a new index if it does not exist.
+        """
+
+        if not documents:
+            raise ValueError(
+                "No documents provided for indexing."
+            )
+
+        index_path = self.store_directory / index_name
+
+        if index_path.exists():
+
+            vector_db = self.load_index(index_name)
+
+            vector_db.add_documents(
+                documents=documents
+            )
+
+            self.save_index(
+                vector_db,
+                index_name
+            )
+
+            return vector_db
+
+        return self.create_index(
+            documents=documents,
+            index_name=index_name
+        )
 
     def save_index(
         self,
@@ -92,3 +132,77 @@ class FAISSVectorStore:
             query=query,
             k=k
         )
+
+
+    def rebuild_index(
+        self,
+        documents: list[Document],
+        index_name: str
+    ) -> FAISS:
+        """
+        Rebuild an index from scratch using the supplied documents.
+        Replaces the old index only after the new index is saved.
+        """
+
+        if not documents:
+            raise ValueError(
+                "No documents provided for rebuilding the index."
+            )
+
+        index_path = self.store_directory / index_name
+
+        temporary_path = (
+            self.store_directory /
+            f"{index_name}_temp_{uuid.uuid4().hex}"
+        )
+
+        backup_path = (
+            self.store_directory /
+            f"{index_name}_backup_{uuid.uuid4().hex}"
+        )
+
+        vector_db = FAISS.from_documents(
+            documents=documents,
+            embedding=self.embeddings
+        )
+
+        try:
+            # Save the new index separately first.
+            vector_db.save_local(str(temporary_path))
+
+            # Preserve the old index until the new one is ready.
+            if index_path.exists():
+                index_path.rename(backup_path)
+
+            try:
+                temporary_path.rename(index_path)
+
+            except Exception:
+                # Restore the previous index if replacement fails.
+                if backup_path.exists() and not index_path.exists():
+                    backup_path.rename(index_path)
+                raise
+
+            # Remove the old index after successful replacement.
+            if backup_path.exists():
+                shutil.rmtree(backup_path)
+
+        finally:
+            if temporary_path.exists():
+                shutil.rmtree(
+                    temporary_path,
+                    ignore_errors=True
+                )
+
+        return vector_db
+
+    def delete_index(self, index_name: str) -> None:
+        """
+        Delete a knowledge-base FAISS index directory.
+        """
+
+        index_path = self.store_directory / index_name
+
+        if index_path.exists():
+            shutil.rmtree(index_path)
+

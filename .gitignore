@@ -23,11 +23,13 @@ data/transcripts/*
 data/vector_store/*
 data/evaluation/*
 data/faiss_index/*
+data/knowledge_bases/*
 
 # Keep directory structure
 !data/transcripts/.gitkeep
 !data/vector_store/.gitkeep
 !data/evaluation/.gitkeep
+!data/knowledge_bases/.gitkeep
 
 # Logs
 *.log

@@ -12,6 +12,7 @@ class CitationFormatter:
         }
 
         citations = []
+        seen_sources = set()
 
         def replace_citation(match):
 
@@ -22,6 +23,7 @@ class CitationFormatter:
                 return ""
 
             video_id = source.get("video_id")
+            video_title = source.get("video_title")
             start = source.get("start")
             source_url = source.get("source_url", "")
 
@@ -32,21 +34,29 @@ class CitationFormatter:
                     f"https://www.youtube.com/watch?v="
                     f"{video_id}&t={timestamp}s"
                 )
+
             elif source_url:
                 separator = "&" if "?" in source_url else "?"
                 url = f"{source_url}{separator}t={timestamp}s"
+
             else:
                 url = None
 
-            citation = {
-                "source_id": source_id,
-                "timestamp_seconds": timestamp,
-                "url": url,
-                "text": source.get("text", ""),
-            }
+            # Add each source only once to the citations list.
+            if source_id not in seen_sources:
 
-            citations.append(citation)
+                citations.append({
+                    "source_id": source_id,
+                    "video_id": video_id,
+                    "video_title": video_title,
+                    "timestamp_seconds": timestamp,
+                    "url": url,
+                    "text": source.get("text", ""),
+                })
 
+                seen_sources.add(source_id)
+
+            # Preserve every citation link in the generated answer.
             if url:
                 return f"[{source_id}]({url})"
 
@@ -55,7 +65,7 @@ class CitationFormatter:
         formatted_answer = re.sub(
             r"\[S(\d+)\]",
             replace_citation,
-            answer,
+            answer
         )
 
         return {

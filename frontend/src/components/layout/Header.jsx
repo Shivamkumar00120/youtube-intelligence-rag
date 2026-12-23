@@ -1,33 +1,46 @@
 
-import { CircleHelp, Sparkles } from "lucide-react";
+import { CircleHelp, Sparkles, PanelLeft } from "lucide-react";
 
-export default function Header({ title = "Dashboard" }) {
+export default function Header({
+    title = "YouTube AI Assistant",
+    onToggleSidebar,
+    sidebarOpen = true,
+}) {
     return (
-        <header className="flex h-20 items-center justify-between border-b border-zinc-800 bg-zinc-950 px-8 text-white">
-            <div>
-                <h1 className="text-xl font-semibold">
-                    {title}
-                </h1>
-                <p className="mt-1 text-xs text-zinc-500">
-                    Your AI-powered YouTube research assistant
-                </p>
-            </div>
+        <header className="flex h-[48px] shrink-0 items-center justify-between border-b border-zinc-800 bg-[#111114] px-3 sm:px-4">
 
-            <div className="flex items-center gap-4">
+            <div className="flex min-w-0 items-center gap-2">
                 <button
                     type="button"
-                    className="rounded-lg p-2 text-zinc-400 hover:bg-zinc-800 hover:text-white"
-                    title="Help"
+                    onClick={onToggleSidebar}
+                    title={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
+                    aria-label={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-zinc-400 transition hover:bg-zinc-800 hover:text-white"
                 >
-                    <CircleHelp size={20} />
+                    <PanelLeft size={18} />
                 </button>
 
-                <div className="flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-4 py-2">
-                    <Sparkles size={16} className="text-indigo-400" />
-                    <span className="text-sm text-indigo-300">
-                        AI Assistant
+                <h1 className="truncate text-sm font-semibold text-white">
+                    {title}
+                </h1>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2">
+                <div className="hidden items-center gap-2 rounded-full border border-indigo-500/20 bg-indigo-500/10 px-3 py-1 sm:flex">
+                    <Sparkles size={13} className="text-indigo-400" />
+                    <span className="text-[10px] font-medium text-indigo-300">
+                        AI Powered
                     </span>
                 </div>
+
+                <button
+                    type="button"
+                    title="Help"
+                    aria-label="Help"
+                    className="rounded-lg p-1.5 text-zinc-400 transition hover:bg-zinc-800 hover:text-white"
+                >
+                    <CircleHelp size={17} />
+                </button>
             </div>
         </header>
     );
